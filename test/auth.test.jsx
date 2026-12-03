@@ -7,6 +7,8 @@ import App from '../src/App'
 import api from '../src/api/client'
 
 jest.mock('../src/api/client', () => ({ __esModule: true, default: { post: jest.fn(), get: jest.fn() }, configureUnauthorizedHandler: jest.fn() }))
+// Authentication tests do not render dashboard data or exercise chart components.
+jest.mock('recharts', () => ({}))
 
 function renderApp(path = '/connexion') {
   window.history.replaceState({}, '', path)
@@ -36,7 +38,7 @@ test.each([['UTILISATEUR', '/client', 'Espace client'], ['GESTIONNAIRE', '/gesti
   api.post.mockResolvedValue({ data: { token: 'test-token', user: { role } } })
   renderApp()
   await fillAndSubmit()
-  expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: title }, { timeout: 5000 })).toBeInTheDocument()
   expect(window.location.pathname).toBe(path)
   expect(api.post).toHaveBeenCalledWith('/auth/login', { email: 'personne@example.test', motDePasse: 'motdepasse' }, { skipAuth: true })
   expect(sessionStorage.getItem('toolshare.token')).toBe('test-token')

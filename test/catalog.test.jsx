@@ -29,8 +29,8 @@ test('parcourt les magasins et affiche le matériel associé', async () => {
   setup('/client/magasins')
   expect(await screen.findByText('Rabat')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('link', { name: 'Voir le magasin' }))
-  expect(await screen.findByRole('heading', { name: 'Magasin Centre' })).toBeInTheDocument()
   expect(await screen.findByText('Perceuse')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Magasin Centre' })).toBeInTheDocument()
   expect(api.get).toHaveBeenCalledWith('/materiels', { params: { page: 1, limit: 12, magasin: 'store1' } })
 })
 test('affiche le catalogue et les détails du matériel', async () => {
@@ -40,8 +40,8 @@ test('affiche le catalogue et les détails du matériel', async () => {
   expect(screen.getAllByText('Magasin Centre')).toHaveLength(2)
   expect(screen.getAllByText('Disponible')).toHaveLength(2)
   await userEvent.click(screen.getByRole('link', { name: 'Voir le matériel' }))
-  expect(await screen.findByRole('heading', { name: 'Perceuse' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Vérifier la disponibilité' })).toBeEnabled()
+  expect(await screen.findByRole('button', { name: 'Vérifier la disponibilité' })).toBeEnabled()
+  expect(screen.getByRole('heading', { name: 'Perceuse' })).toBeInTheDocument()
 })
 test('envoie les filtres documentés et réinitialise la pagination', async () => {
   setup('/client/materiels')
