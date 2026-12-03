@@ -1,0 +1,1 @@
+﻿module.exports = { testEnvironment: 'jsdom', setupFiles: ['<rootDir>/test/polyfills.cjs'], setupFilesAfterEnv: ['<rootDir>/test/setup.js'], transform: { '^.+\\.[jt]sx?$': 'babel-jest' }, clearMocks: true }
