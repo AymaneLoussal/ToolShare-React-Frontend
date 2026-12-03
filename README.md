@@ -1,16 +1,9 @@
-# React + Vite
+﻿# ToolShare — frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React, Vite et Tailwind CSS v4. Lancez `npm.cmd run dev`, `npm.cmd run lint`, `npm.cmd test` et `npm.cmd run build`.
 
-Currently, two official plugins are available:
+Copiez `.env.example` vers `.env.local` pour personnaliser `VITE_API_URL`. Par défaut `/api` utilise le proxy Vite vers `http://localhost:3000` en développement. En production, configurez l’URL de l’API ou un proxy sur la même origine.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+La connexion utilise `POST /auth/login`, puis `GET /auth/me` vérifie la session au rechargement. Le JWT est conservé dans `sessionStorage`, limité à l’onglet et conservé lors d’un rechargement. Il est accessible au JavaScript de la page : une faille XSS peut donc le voler. Une protection plus forte nécessiterait une évolution backend (cookie HttpOnly, Secure et stratégie CSRF). Le serveur décide de son expiration ; aucun rafraîchissement de jeton n’est supposé. En cas d’erreur réseau lors de la restauration, une nouvelle tentative est proposée sans supprimer le jeton.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Les espaces `/client`, `/gestionnaire` et `/administrateur` exigent respectivement les rôles `UTILISATEUR`, `GESTIONNAIRE` et `ADMIN`. La déconnexion efface le jeton et le cache TanStack Query. Les contrôles d’accès côté frontend ne remplacent pas les contrôles du serveur.
