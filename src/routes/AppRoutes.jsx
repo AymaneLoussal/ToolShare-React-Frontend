@@ -17,6 +17,7 @@ import ManagerReservationsPage from '../pages/manager/ManagerReservationsPage'
 import ManagerIssuesPage from '../pages/manager/ManagerIssuesPage'
 import AdminPage from '../pages/admin/AdminPage'
 import AdminStoresPage from '../pages/admin/AdminStoresPage'
+import AdminUsersPage from '../pages/admin/AdminUsersPage'
 import ForbiddenPage from '../pages/errors/ForbiddenPage'
 import NotFoundPage from '../pages/errors/NotFoundPage'
 import ProtectedRoute from './ProtectedRoute'
@@ -26,6 +27,6 @@ export default function AppRoutes() {
     <Route element={<PublicLayout />}><Route index element={<HomePage />} /><Route path="connexion" element={<LoginPage />} /><Route path="403" element={<ForbiddenPage />} /><Route path="*" element={<NotFoundPage />} /></Route>
     <Route element={<ProtectedRoute role="UTILISATEUR" />}><Route path="client" element={<ClientLayout />}><Route index element={<ClientPage />} /><Route path="magasins" element={<StoresPage />} /><Route path="magasins/:id" element={<StoreDetailsPage />} /><Route path="materiels" element={<CataloguePage />} /><Route path="materiels/:id" element={<MaterialDetailsPage />} /><Route path="reservations" element={<ReservationsPage />} /></Route></Route>
     <Route element={<ProtectedRoute role="GESTIONNAIRE" />}><Route path="gestionnaire" element={<ManagerLayout />}><Route index element={<ManagerPage />} /><Route path="materiels" element={<ManagerMaterialsPage />} /><Route path="reservations" element={<ManagerReservationsPage />} /><Route path="retards" element={<ManagerIssuesPage />} /></Route></Route>
-    <Route element={<ProtectedRoute role="ADMIN" />}><Route path="administrateur" element={<AdminLayout />}><Route index element={<AdminPage />} /><Route path="magasins" element={<AdminStoresPage />} /></Route></Route>
+    <Route element={<ProtectedRoute role="ADMIN" />}><Route path="administrateur" element={<AdminLayout />}><Route index element={<AdminPage />} /><Route path="magasins" element={<AdminStoresPage />} /><Route path="utilisateurs" element={<AdminUsersPage />} /></Route></Route>
   </Routes></BrowserRouter>
 }
