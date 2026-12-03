@@ -1,0 +1,1 @@
+export default function Availability({ available }) { return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${available ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-600'}`}>{available ? 'Disponible' : 'Indisponible'}</span> }
