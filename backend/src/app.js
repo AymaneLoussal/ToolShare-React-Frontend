@@ -13,8 +13,9 @@ const { connectDB } = require('./config/db');
 const app = express();
 
 app.use(helmet());
-app.use(cors());
-app.use(express.json());
+const allowedOrigins = (process.env.CORS_ORIGINS || (process.env.VERCEL === '1' ? 'https://toolshare-app-rho.vercel.app' : '')).split(',').map(s => s.trim()).filter(Boolean);
+app.use(cors({ origin: (origin, callback) => callback(null, !origin || (!allowedOrigins.length && process.env.VERCEL !== '1') || allowedOrigins.includes(origin)) }));
+app.use(express.json({ limit: '32kb' }));
 if (env.nodeEnv !== 'test') {
   app.use(morgan('dev', { skip: (req) => ['/health', '/api/health'].includes(req.path) }));
 }
