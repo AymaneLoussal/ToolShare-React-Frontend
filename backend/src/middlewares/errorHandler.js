@@ -20,10 +20,15 @@ const errorHandler = (err, req, res, _next) => {
         message = `Identifiant invalide : ${err.value}`;
     }
 
+    if (statusCode >= 500) {
+        console.error('API internal error', err.name, err.code);
+        message = 'Erreur interne du serveur';
+        errors = null;
+    }
     res.status(statusCode).json({
         success: false,
         message: message,
-        ...(err.details && { details: err.details }),
+        ...(statusCode < 500 && err.details && { details: err.details }),
         ...(errors && { errors }),
         ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
     });

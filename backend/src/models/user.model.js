@@ -15,6 +15,7 @@ const userSchema = new mongoose.Schema(
     // Ne sort jamais dans les requêtes par défaut (select: false) ni dans les réponses JSON
     motDePasse: { type: String, required: true, select: false },
     role: { type: String, enum: Object.values(ROLES), required: true },
+    isDemo: { type: Boolean, default: false, immutable: true },
     actif: { type: Boolean, default: true },
     // Obligatoire pour un gestionnaire, absent pour les autres rôles
     magasin: {

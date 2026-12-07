@@ -122,3 +122,10 @@ test('affiche le mot de passe et désactive la soumission pendant la connexion',
   resolve({ data: { token: 'test-token', user: testUser } })
   expect(await screen.findByRole('heading', { name: 'Espace client' })).toBeInTheDocument()
 })
+
+test('demo login uses the dedicated endpoint without sending a password', async () => {
+  const { loginRequest } = await import('../src/services/authService')
+  api.post.mockResolvedValue({ data: { token: 'demo-token', user: testUser } })
+  await expect(loginRequest({ demo: true })).resolves.toEqual({ token: 'demo-token', user: testUser })
+  expect(api.post).toHaveBeenCalledWith('/auth/demo', {}, { skipAuth: true })
+})

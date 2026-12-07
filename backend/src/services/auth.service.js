@@ -15,6 +15,7 @@ async function login(body) {
   // Même message pour "email inconnu" et "mauvais mot de passe" : on ne révèle rien.
   if (!user || !passwordOk) throw new AppError(401, 'Email ou mot de passe incorrect');
   if (!user.actif) throw new AppError(403, 'Compte désactivé');
+  if ((user.isDemo || user.email === 'demo.client@example.com') && (process.env.DEMO_ENABLED !== 'true' || user.role !== 'UTILISATEUR')) throw new AppError(403, 'Démonstration indisponible');
 
   return { token: signToken(user), user };
 }
