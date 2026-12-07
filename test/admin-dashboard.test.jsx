@@ -23,3 +23,16 @@ test('dashboard uses totals and counts overdue reservations across pages', async
   expect(screen.getByText('EN_COURS : 120')).toBeInTheDocument()
   expect(api.get).toHaveBeenCalledWith('/reservations', { params: { page: 2, limit: 100, statut: 'EN_COURS' } })
 })
+
+test('dashboard shows an empty chart state when all reservation counts are zero', async () => {
+  api.get.mockImplementation((url) => {
+    if (url === '/magasins') return Promise.resolve({ data: { magasins: [] } })
+    if (url === '/users') return Promise.resolve({ data: { users: [] } })
+    if (url === '/materiels') return Promise.resolve({ data: { pagination: { total: 0 } } })
+    return Promise.resolve({ data: { reservations: [], pagination: { total: 0, pages: 1 } } })
+  })
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(<QueryClientProvider client={client}><MemoryRouter><AdminPage /></MemoryRouter></QueryClientProvider>)
+  expect(await screen.findByText('Aucune réservation à afficher dans le graphique.')).toBeInTheDocument()
+  expect(screen.getByText('EN_COURS : 0')).toBeInTheDocument()
+})
