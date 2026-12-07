@@ -3,6 +3,7 @@ const { Router } = require('express');
 const authController = require('../controllers/auth.controller');
 const authenticate = require('../middlewares/authenticate');
 
+const authRateLimit = require('../middlewares/authRateLimit');
 const router = Router();
 
 /**
@@ -50,8 +51,8 @@ const router = Router();
  *       403:
  *         description: Compte désactivé
  */
-router.post('/login', authController.login);
-router.post('/demo', async (_req, res) => {
+router.post('/login', authRateLimit('login', 10), authController.login);
+router.post('/demo', authRateLimit('demo', 10), async (_req, res) => {
   const password = process.env.DEMO_CLIENT_PASSWORD;
   if (!password || process.env.DEMO_ENABLED !== 'true') {
     return res.status(404).json({ message: 'Démonstration indisponible' });
