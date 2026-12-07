@@ -18,7 +18,7 @@ export default function ReservationCard({ reservation, onCancel }) {
     return () => clearInterval(timer);
   }, []);
   const canCancel =
-    reservation.statut === "CONFIRMEE" &&
+    typeof onCancel === "function" && reservation.statut === "CONFIRMEE" &&
     new Date(reservation.dateDebut).getTime() > now;
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
