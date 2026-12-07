@@ -11,6 +11,7 @@ async function update(user, body = {}) {
   if (body.email !== undefined) {
     if (typeof body.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) throw new AppError(400, 'email invalide');
     fields.email = body.email.trim().toLowerCase();
+    if (fields.email === 'demo.client@example.com') throw new AppError(403, 'Adresse réservée');
   }
   if (!Object.keys(fields).length) throw new AppError(400, 'Aucun champ à modifier');
   try {
