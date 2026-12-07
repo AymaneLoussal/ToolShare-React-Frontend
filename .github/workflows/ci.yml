@@ -21,7 +21,6 @@ jobs:
       - run: npm ci
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
-        continue-on-error: true
       - run: npm run lint
       - run: npm test
       - run: npm run build
@@ -38,10 +37,6 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: backend/package-lock.json
-      - name: Resolve patched Mongoose lockfile (temporary validation)
-        run: |
-          npm install mongoose@9.12.2 --save-exact --package-lock-only --ignore-scripts
-          node -e "const cp=require('node:child_process'),fs=require('node:fs');const old=JSON.parse(cp.execFileSync('git',['show','HEAD:backend/package-lock.json']));const next=JSON.parse(fs.readFileSync('package-lock.json'));const changed=Object.fromEntries(Object.entries(next.packages).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(old.packages[k])));const removed=Object.keys(old.packages).filter(k=>!(k in next.packages));console.log('LOCKFILE_DELTA='+JSON.stringify({changed,removed}))"
       - run: npm ci
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
