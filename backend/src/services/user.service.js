@@ -16,7 +16,7 @@ const CREATABLE_ROLES = {
 };
 
 // champs ne modifie pas par ce rome
-const FORBIDDEN_UPDATE_FIELDS = ['role', 'magasin', 'actif', 'motDePasse', 'creePar'];
+const FORBIDDEN_UPDATE_FIELDS = ['role', 'magasin', 'actif', 'motDePasse', 'creePar', 'isDemo'];
 
 const isText = (value) => typeof value === 'string' && value.trim().length > 0;
 const isEmail = (value) => typeof value === 'string' && EMAIL_REGEX.test(value.trim());
@@ -83,7 +83,10 @@ async function create(actor, body) {
 
   if (role === ROLES.GESTIONNAIRE) await assertMagasinUsable(magasin);
 
+  const isDemo = email.trim().toLowerCase() === 'demo.client@example.com';
+  if (isDemo && (actor.role !== ROLES.ADMIN || role !== ROLES.UTILISATEUR)) throw new AppError(403, 'Identité de démonstration réservée');
   const data = {
+    isDemo,
     nom: nom.trim(),
     email: email.trim().toLowerCase(),
     motDePasse: await hashPassword(motDePasse),
@@ -131,6 +134,7 @@ async function update(id, body) {
     else data.nom = nom.trim();
   }
   if (email !== undefined) {
+    if (target.isDemo || target.email === 'demo.client@example.com' || (typeof email === 'string' && email.trim().toLowerCase() === 'demo.client@example.com')) throw new AppError(403, 'Identité de démonstration protégée');
     if (!isEmail(email)) errors.push('email invalide');
     else data.email = email.trim().toLowerCase();
   }
