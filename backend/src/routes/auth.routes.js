@@ -51,6 +51,16 @@ const router = Router();
  *         description: Compte désactivé
  */
 router.post('/login', authController.login);
+router.post('/demo', async (_req, res) => {
+  const password = process.env.DEMO_CLIENT_PASSWORD;
+  if (!password || process.env.DEMO_ENABLED !== 'true') {
+    return res.status(404).json({ message: 'Démonstration indisponible' });
+  }
+  const { login } = require('../services/auth.service');
+  const { token, user } = await login({ email: 'demo.client@example.com', motDePasse: password });
+  if (user.role !== 'UTILISATEUR') return res.status(403).json({ message: 'Démonstration indisponible' });
+  res.set('Cache-Control', 'no-store').json({ token, user });
+});
 
 /**
  * @swagger
