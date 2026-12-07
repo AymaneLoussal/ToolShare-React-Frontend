@@ -5,6 +5,7 @@ import Card from '../../components/ui/Card'
 import SessionStatus from '../../components/common/SessionStatus'
 import { useAuth } from '../../hooks/useAuth'
 import { rolePath } from '../../utils/roles'
+import { demoEnabled } from '../../config/demo'
 
 export default function LoginPage() {
   const { status, user, login, isLoggingIn, retrySession } = useAuth()
@@ -37,5 +38,5 @@ export default function LoginPage() {
     <div><label htmlFor="password" className="text-sm font-semibold">Mot de passe</label><div className="relative"><input id="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className={`${inputClass} pr-12`} /><button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={visible} className="absolute right-3 top-1/2 -translate-y-1/2 translate-y-1 text-slate-600">{visible ? <EyeOff size={20} /> : <Eye size={20} />}</button></div></div>
     {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     <button type="submit" disabled={isLoggingIn} className="w-full rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">{isLoggingIn ? 'Connexion en cours…' : 'Se connecter'}</button>
-  </form>{import.meta.env.VITE_DEMO_ENABLED === 'true' && <section className="mt-6 rounded-xl border border-blue-100 bg-blue-50 p-4"><h2 className="font-semibold">Découvrir ToolShare</h2><p className="mt-2 text-sm text-slate-600">Explorez le catalogue et les magasins en lecture seule, sans compte personnel.</p><button type="button" disabled={isLoggingIn} onClick={startDemo} className="mt-4 w-full rounded-lg border border-primary px-4 py-3 font-semibold text-primary hover:bg-blue-100 disabled:opacity-60">Essayer la démo</button></section>}</Card></div>
+  </form>{demoEnabled && <section className="mt-6 rounded-xl border border-blue-100 bg-blue-50 p-4"><h2 className="font-semibold">Découvrir ToolShare</h2><p className="mt-2 text-sm text-slate-600">Explorez le catalogue et les magasins en lecture seule, sans compte personnel.</p><button type="button" disabled={isLoggingIn} onClick={startDemo} className="mt-4 w-full rounded-lg border border-primary px-4 py-3 font-semibold text-primary hover:bg-blue-100 disabled:opacity-60">Essayer la démo</button></section>}</Card></div>
 }
