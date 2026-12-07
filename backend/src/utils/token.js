@@ -6,12 +6,12 @@ const env = require('../config/env');
 function signToken(user) {
   return jwt.sign({ role: user.role }, env.jwtSecret, {
     subject: String(user._id),
-    expiresIn: env.jwtExpiresIn,
+    expiresIn: user.isDemo || user.email === 'demo.client@example.com' ? '30m' : env.jwtExpiresIn,
   });
 }
 
 function verifyToken(token) {
-  return jwt.verify(token, env.jwtSecret);
+  return jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] });
 }
 
 module.exports = { signToken, verifyToken };
