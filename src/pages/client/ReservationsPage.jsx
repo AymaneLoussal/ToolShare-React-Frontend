@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import QueryState from "../../components/catalog/QueryState";
+import { useAuth } from "../../hooks/useAuth";
+import { isDemoUser } from "../../utils/isDemoUser";
+import DemoReservations from "../../components/reservations/DemoReservations";
 import ReservationCard from "../../components/reservations/ReservationCard";
 import {
   cancelReservation,
@@ -11,6 +14,8 @@ import {
 } from "../../services/reservationService";
 
 export default function ReservationsPage() {
+  const { user } = useAuth();
+  const readOnly = isDemoUser(user);
   const [status, setStatus] = useState("");
   const [draft, setDraft] = useState({ materiel: "", du: "", au: "" });
   const [filters, setFilters] = useState({});
@@ -64,7 +69,7 @@ export default function ReservationsPage() {
     });
   }
   async function confirmCancel() {
-    if (!selected || cancelling.current) return;
+    if (readOnly || !selected || cancelling.current) return;
     cancelling.current = true;
     setError("");
     try {
@@ -79,7 +84,7 @@ export default function ReservationsPage() {
     <>
       <h1 className="text-3xl font-bold">Mes réservations</h1>
       <p className="mt-2 text-slate-600">
-        Consultez et gérez vos réservations.
+        {readOnly ? "Consultez vos réservations en lecture seule." : "Consultez et gérez vos réservations."}
       </p>
       <label className="mt-7 block max-w-xs text-sm font-medium">
         Statut
@@ -161,7 +166,7 @@ export default function ReservationsPage() {
                 <ReservationCard
                   key={reservation._id}
                   reservation={reservation}
-                  onCancel={(item) => {
+                  onCancel={readOnly ? undefined : (item) => {
                     setError("");
                     setSelected(item);
                   }}
@@ -202,7 +207,8 @@ export default function ReservationsPage() {
           )}
         </QueryState>
       </div>
-      {selected && (
+      {readOnly && <DemoReservations />}
+      {!readOnly && selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div
             role="dialog"
