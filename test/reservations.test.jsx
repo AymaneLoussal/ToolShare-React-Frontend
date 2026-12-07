@@ -7,14 +7,15 @@ import ReservationForm from '../src/components/reservations/ReservationForm'
 import ReservationsPage from '../src/pages/client/ReservationsPage'
 import ReservationStatusBadge from '../src/components/reservations/ReservationStatusBadge'
 import api from '../src/api/client'
+import { AuthContext } from '../src/context/AuthContext'
 
 jest.mock('../src/api/client', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), patch: jest.fn() } }))
 const material = { _id: 'm1', nom: 'Perceuse', magasin: 's1' }
 const reservation = { _id: 'r1', materiel: { _id: '0123456789abcdef01234567', nom: 'Perceuse' }, magasin: { nom: 'Centre' }, statut: 'CONFIRMEE', dateDebut: '2099-01-01T10:00:00Z', dateFin: '2099-01-01T12:00:00Z', dureeHeures: 2 }
-function setup(component) {
+function setup(component, user = { role: 'UTILISATEUR' }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   const invalidate = jest.spyOn(client, 'invalidateQueries')
-  render(<QueryClientProvider client={client}><MemoryRouter>{component}</MemoryRouter></QueryClientProvider>)
+  render(<QueryClientProvider client={client}><MemoryRouter><AuthContext.Provider value={{ user }}>{component}</AuthContext.Provider></MemoryRouter></QueryClientProvider>)
   return { invalidate }
 }
 async function fillForm() {
@@ -105,4 +106,22 @@ test('conserve la confirmation et affiche une erreur si l’annulation échoue',
   await userEvent.click(screen.getByRole('button', { name: 'Confirmer l’annulation' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('a changé')
   expect(screen.getByRole('dialog')).toBeInTheDocument()
+})
+
+test('demo reservation form permits availability checks but not confirmation', async () => {
+  api.get.mockResolvedValue({ data: { disponible: true, dateFin: reservation.dateFin } })
+  setup(<ReservationForm material={material} store="Centre" readOnly />)
+  await fillForm()
+  await userEvent.click(screen.getByRole('button', { name: 'Vérifier la disponibilité' }))
+  expect(await screen.findByText('Récapitulatif de la réservation')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Confirmer la réservation' })).not.toBeInTheDocument()
+  expect(api.post).not.toHaveBeenCalled()
+})
+test('demo history displays labelled examples without cancellation controls', async () => {
+  api.get.mockResolvedValue({ data: { reservations: [reservation], pagination: { page: 1, pages: 1 } } })
+  setup(<ReservationsPage />, { role: 'UTILISATEUR', email: 'demo.client@example.com' })
+  expect(await screen.findByRole('heading', { name: 'Perceuse' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Exemples de réservations (fictifs)' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Annuler la réservation' })).not.toBeInTheDocument()
+  expect(api.patch).not.toHaveBeenCalled()
 })
